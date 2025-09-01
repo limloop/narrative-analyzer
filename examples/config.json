@@ -1,0 +1,56 @@
+{
+	"project_name": "Deep Episode Analysis",
+	"content_series_name": "Игра Бога",
+	
+	"input_dir": "clean",
+	"output_dir": "data",
+	"file_extension": ".txt",
+	
+	"model_settings": {
+		"name": "z-ai/glm-4.5-air:free",
+		"temperature": 0.5,
+		"max_tokens": 4096,
+		"top_p": 0.9
+	},
+	
+	"api_settings": {
+		"base_url": "https://openrouter.ai/api/v1",
+		"max_retries": 5,
+		"delay_between_requests": 3,
+		"request_timeout": 30,
+		"max_errors_before_stop": 3
+	},
+	
+	"file_naming_patterns": {
+		"episode_number_regex": "#(\\d+\\.?\\d*)",
+		"episode_title_regex": "#\\d+\\.?\\d*\\s*(.*)",
+		"clean_patterns": ["• Майнкрафт.*", "\\[.*?\\].*", "\\.ru_clean.*"]
+	},
+	
+	"context_settings": {
+		"full_context_episodes": 5,
+		"max_context_length": 30000,
+		"enable_context_summary": true,
+		"min_content_length": 100
+	},
+	
+	"analysis_prompt": {
+		"system_message": "Ты эксперт по анализу {content_type}. Анализируй {content_units} глубоко, выявляя связи, эмоции и развитие сюжета. Отвечай строго в JSON. Учитывай, что качество исходного текста не идеально и при цитировании он должен быть исправлен.",
+		"user_prompt_template": "{context}\n\nПОЛНЫЙ ТЕКСТ ТЕКУЩЕЙ {content_unit}:\n{full_text}\n\nАНАЛИТИЧЕСКОЕ ЗАДАНИЕ:\nПроанализируй эту {content_unit} {main_character} в {content_type} \"{content_series_name}\". \nУ тебя есть ПОЛНАЯ история предыдущих {content_units} и ПОЛНЫЙ текст текущей.\n\nСосредоточься на:\n1. **СЮЖЕТНЫЕ ОТКРЫТИЯ** - новые элементы lore, загадки, персонажи\n2. **ИГРОВОЙ ПРОГРЕСС** - значимые достижения, предметы, способности  \n3. **ЭМОЦИОНАЛЬНЫЕ МОМЕНТЫ** - ключевые реакции, юмор, неожиданные повороты\n4. **СВЯЗИ С ПРЕДЫДУЩИМ** - как это развивает предыдущие события\n5. **ЗАГАДКИ И ВОПРОСЫ** - новые вопросы для {audience}\n\nОСОБОЕ ВНИМАНИЕ:\n- Главный герой - {main_character}\n- Учитывай стиль и {tone} контента\n- Выявляй скрытые связи и foreshadowing\n- Анализируй развитие сюжетных арок\n\nФормат JSON:\n{\n  \"episode_number\": {episode_number},\n  \"episode_title\": \"{episode_title}\",\n  \"main_plot_advancements\": [\"развитие сюжета 1\", \"развитие сюжета 2\"],\n  \"key_discoveries\": [\"важное открытие 1\", \"важное открытие 2\"],\n  \"character_development\": \"как изменился подход/навыки {main_character}\",\n  \"emotional_highlights\": [\"запоминающийся момент 1\", \"момент 2\"],\n  \"unanswered_questions\": [\"новые загадки 1\", \"вопросы 2\"],\n  \"connection_to_previous\": \"связи с прошлыми {content_units}\",\n  \"speculations\": [\"возможные развития 1\", \"теории 2\"]\n}"
+	},
+	
+	"content_settings": {
+		"content_type": "сериале",
+		"content_unit": "episode",
+		"content_units": "episodes",
+		"main_character": "Lololoshka",
+		"audience": "зрителя",
+		"tone": "humor"
+	},
+	
+	"output_settings": {
+		"pretty_print_json": true,
+		"ensure_ascii": false,
+		"backup_existing": true
+	}
+}
