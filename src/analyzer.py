@@ -64,7 +64,7 @@ class UniversalContentAnalyzer:
             # Настройки промптов
             "analysis_prompt": {
                 "system_message": "Ты эксперт по анализу контента. Анализируй материалы глубоко. Отвечай строго в JSON.",
-                "user_prompt_template": "{context}\n\nПроанализируй: {full_text}\n\nФормат JSON:\n{\n  \"episode_number\": {episode_number},\n  \"episode_title\": \"{episode_title}\",\n  \"main_plot_advancements\": [\"развитие сюжета 1\", \"развитие сюжета 2\"],\n  \"key_discoveries\": [\"важное открытие 1\", \"важное открытие 2\"],\n  \"character_development\": \"как изменился подход/навыки {main_character}\",\n  \"emotional_highlights\": [\"запоминающийся момент 1\", \"момент 2\"],\n  \"unanswered_questions\": [\"новые загадки 1\", \"вопросы 2\"],\n  \"connection_to_previous\": \"связи с прошлыми {content_units}\",\n  \"speculations\": [\"возможные развития 1\", \"теории 2\"]\n}"
+                "user_prompt_template": "Проанализируй: {full_text}"
             },
             
             # Настройки контента
@@ -193,10 +193,10 @@ class UniversalContentAnalyzer:
         content_units = self.config["content_settings"]["content_units"].upper()
         
         context_parts = [f"ПОЛНАЯ ИСТОРИЯ ПРЕДЫДУЩИХ {content_units}:"]
-        
-        # Сортируем данные по номеру
+
+        # Сортируем данные по номеру и фильтруем
         sorted_data = sorted(
-            [(num, data) for num, data in existing_data.items()],
+            filter(lambda x: x[0] <= current_index, existing_data.items()),
             key=lambda x: x[0]
         )
         
@@ -228,6 +228,7 @@ class UniversalContentAnalyzer:
         
         context_parts.append(f"\nТЕКУЩАЯ {content_unit} ДЛЯ АНАЛИЗА:")
         context = "\n".join(context_parts)
+        context = context.replace(".0", "")
         
         # Обрезка если слишком длинный
         max_len = self.config["context_settings"]["max_context_length"]
